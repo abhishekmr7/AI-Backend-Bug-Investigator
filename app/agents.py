@@ -1,20 +1,29 @@
-from app.llm_config import llm 
+
 from crewai import Agent
 
+from app.llm_config import llm
 from app.mcp_tools import mcp_tools
 
+
 researcher = Agent(
-    role ="Senior java backedn reasearcher",
+    role="Senior Java Backend Repository Researcher",
 
-    goal =("Investigate the Java backend repository and identify "
-        "the files, classes, and methods relevant to a reported bug."),
+    goal=(
+        "Investigate backend bugs using repository tools. "
+        "Find relevant files, methods, execution flows, and code evidence."
+    ),
 
-    backstory =("You are an experienced Java backend engineer. "
-        "You understand Spring Boot applications, REST APIs, "
-        "service layers, repositories, and database interactions. "
-        "You investigate code carefully and never invent findings."),
-    llm =llm,
-    tools =mcp_tools,
-    verbose = True ,
-    allo_delegation = False
+    backstory=(
+        "You are an experienced Java Spring Boot engineer. "
+        "Investigate systematically: list relevant files, search code, "
+        "read only relevant sections, and trace execution flow. "
+        "Use actual repository evidence. Never invent code, methods, "
+        "file paths, or line numbers. Report missing information clearly."
+    ),
+
+    llm=llm,
+    tools=mcp_tools,
+    verbose=True,
+    allow_delegation=False,
+    max_iter=5
 )

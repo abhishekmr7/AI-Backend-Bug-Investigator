@@ -1,3 +1,4 @@
+
 from crewai import Crew, Process
 
 from app.agents import researcher
@@ -13,9 +14,7 @@ from app.tasks import (
 from app.mcp_tools import mcp_adapter
 
 
-# Create the investigation crew
 bug_investigation_crew = Crew(
-
     agents=[
         researcher,
         debugger,
@@ -34,6 +33,16 @@ bug_investigation_crew = Crew(
 )
 
 
+def print_task_report(title, task):
+
+    print(f"\n========== {title} ==========")
+
+    if task.output:
+        print(task.output.raw)
+    else:
+        print("No task output available.")
+
+
 def investigate_bug(bug_report: str):
 
     try:
@@ -42,6 +51,17 @@ def investigate_bug(bug_report: str):
                 "bug_report": bug_report
             }
         )
+
+        print_task_report("RESEARCH REPORT", research_task)
+
+        print_task_report("DEBUGGING REPORT", debugging_task)
+
+        print_task_report("CODE REVIEW REPORT", review_task)
+
+        print("\n========== TOKEN USAGE ==========")
+
+        if hasattr(bug_investigation_crew, "usage_metrics"):
+            print(bug_investigation_crew.usage_metrics)
 
         return result
 

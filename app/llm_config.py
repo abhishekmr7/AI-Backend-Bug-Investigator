@@ -5,8 +5,16 @@ from crewai import LLM
 
 load_dotenv()
 
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+
+if not GEMINI_API_KEY:
+    raise ValueError(
+        "GEMINI_API_KEY is missing. Check your .env file."
+    )
+
 llm = LLM(
-    model="groq/openai/gpt-oss-120b",
-    api_key=os.getenv("GROQ_API_KEY"),
-    temperature=0.2
+    model="gemini/gemini-3.8-flash",
+    api_key=GEMINI_API_KEY,
+    temperature=0.2,
+    max_tokens=1024
 )

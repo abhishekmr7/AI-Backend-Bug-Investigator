@@ -1,19 +1,34 @@
+
 from app.crew import investigate_bug
 
 
 def main():
 
-    print("\n===== AI BACKEND BUG INVESTIGATOR =====")
+    print("=" * 60)
+    print("       AI BACKEND BUG INVESTIGATOR")
+    print("=" * 60)
 
-    bug_report = input("\nDescribe the backend bug: ")
+    print("\nEnter the bug details below.")
 
-    print("\nStarting bug investigation...\n")
+    bug_report = input("\nBug report: ").strip()
 
-    result = investigate_bug(bug_report)
+    if not bug_report:
+        print("\nError: Bug report cannot be empty.")
+        return
 
-    print("\n===== FINAL INVESTIGATION REPORT =====\n")
+    print("\nStarting multi-agent investigation...")
+    print("Researcher -> Debugger -> Reviewer")
+    print("\nPlease wait. This may take a few minutes.\n")
 
-    print(result)
+    try:
+        result = investigate_bug(bug_report)
+
+        print("\n========== FINAL INVESTIGATION RESULT ==========")
+        print(result)
+
+    except Exception as error:
+        print("\nInvestigation failed.")
+        print(f"Error: {error}")
 
 
 if __name__ == "__main__":
