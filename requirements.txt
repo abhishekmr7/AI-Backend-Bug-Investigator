@@ -1,0 +1,5 @@
+﻿crewai==1.15.52
+crewai-tools==1.15.52
+mcp==1.30.0
+python-dotenv==1.2.4
+psycopg[binary]==3.3.10

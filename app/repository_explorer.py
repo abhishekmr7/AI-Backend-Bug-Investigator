@@ -12,52 +12,79 @@ SUPPORTED_EXTENSIONS = {
     ".properties"
 }
 
+IGNORED_DIRS = {
+    ".git",
+    "target",
+    ".idea",
+    ".vscode",
+    "__pycache__"
+}
+
 MAX_SEARCH_RESULTS = 30
 MAX_READ_LINES = 100
 MAX_READ_CHARS = 12000
 
 
-def list_files():
-
-    ignored_dirs = {
-        ".git",
-        "target",
-        ".idea",
-        ".vscode",
-        "__pycache__"
-    }
-
-    files = []
+def get_repository_files(path_filter: str = "") -> list[str]:
+    """Return supported repository files with optional path filtering."""
 
     if not REPO_PATH.exists():
         raise FileNotFoundError(
             f"Backend repository not found: {REPO_PATH}"
         )
 
+    files = []
+
     for path in REPO_PATH.rglob("*"):
 
         if not path.is_file():
             continue
 
-        if any(part in ignored_dirs for part in path.parts):
+        relative_path = path.relative_to(REPO_PATH)
+
+        if any(part in IGNORED_DIRS for part in relative_path.parts):
             continue
 
-        if path.suffix.lower() in SUPPORTED_EXTENSIONS:
-            files.append(str(path.relative_to(REPO_PATH)))
+        if path.suffix.lower() not in SUPPORTED_EXTENSIONS:
+            continue
+
+        relative_path_str = str(relative_path)
+
+        if (
+            path_filter
+            and path_filter.lower() not in relative_path_str.lower()
+        ):
+            continue
+
+        files.append(relative_path_str)
 
     return sorted(files)
 
 
-def search_code(query: str, max_results: int = MAX_SEARCH_RESULTS):
+def list_files() -> list[str]:
+    """List all supported repository files."""
+
+    return get_repository_files()
+
+
+def search_code(
+    query: str,
+    max_results: int = MAX_SEARCH_RESULTS,
+    path_filter: str = ""
+) -> list[dict]:
+    """Search source code, optionally within a specific path."""
 
     results = []
 
     if not query.strip():
         return results
 
-    max_results = max(1, min(max_results, MAX_SEARCH_RESULTS))
+    max_results = max(
+        1,
+        min(max_results, MAX_SEARCH_RESULTS)
+    )
 
-    for relative_path in list_files():
+    for relative_path in get_repository_files(path_filter):
 
         file_path = REPO_PATH / relative_path
 
@@ -92,7 +119,7 @@ def read_file(
     relative_path: str,
     start_line: int = 1,
     max_lines: int = MAX_READ_LINES
-):
+) -> str:
 
     file_path = (REPO_PATH / relative_path).resolve()
 
@@ -112,7 +139,10 @@ def read_file(
     if start_line < 1:
         raise ValueError("start_line must be at least 1")
 
-    max_lines = max(1, min(max_lines, MAX_READ_LINES))
+    max_lines = max(
+        1,
+        min(max_lines, MAX_READ_LINES)
+    )
 
     with open(
         file_path,
@@ -128,6 +158,7 @@ def read_file(
     ]
 
     output = []
+    total_chars = 0
 
     for line_number, line in enumerate(
         selected_lines,
@@ -136,29 +167,16 @@ def read_file(
 
         formatted_line = f"{line_number}: {line.rstrip()}"
 
-        if sum(len(item) for item in output) + len(formatted_line) > MAX_READ_CHARS:
-            output.append("... Output truncated due to character limit.")
+        if total_chars + len(formatted_line) > MAX_READ_CHARS:
+            output.append(
+                "... Output truncated due to character limit."
+            )
             break
 
         output.append(formatted_line)
+        total_chars += len(formatted_line)
 
     if not output:
         return "No content found in the requested line range."
 
     return "\n".join(output)
-
-
-if __name__ == "__main__":
-
-    search_query = "transfer"
-
-    matches = search_code(search_query)
-
-    print(f"Searching for: {search_query}")
-
-    for match in matches:
-        print(f"\nFile: {match['file_path']}")
-        print(f"Line: {match['line_number']}")
-        print(f"Code: {match['line']}")
-
-    print(f"\nTotal matches: {len(matches)}")
