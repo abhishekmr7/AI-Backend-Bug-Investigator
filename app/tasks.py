@@ -142,6 +142,11 @@ coding_task = Task(
 
     agent=coder,
 
+    # Human approval gate: after the coder answers, the console shows the
+    # proposal and asks for feedback. Press Enter to approve; type feedback
+    # to make the coder revise the fix before the review step.
+    human_input=True,
+
     context=[research_task, database_task, debugging_task]
 )
 

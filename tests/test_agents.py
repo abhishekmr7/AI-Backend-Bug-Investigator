@@ -82,6 +82,12 @@ class TestTasks(unittest.TestCase):
              tasks.debugging_task, tasks.coding_task],
         )
 
+    def test_coding_task_requires_human_approval(self):
+        self.assertTrue(tasks.coding_task.human_input)
+        for t in (tasks.research_task, tasks.database_task,
+                  tasks.debugging_task, tasks.review_task):
+            self.assertFalse(t.human_input)
+
     def test_tasks_forbid_file_modification(self):
         for t in (tasks.debugging_task, tasks.coding_task, tasks.review_task):
             self.assertIn("modify", t.description.lower())
